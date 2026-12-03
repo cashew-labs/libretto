@@ -13,10 +13,17 @@ When a workflow fails in production or a remote environment, the browser often s
 
 <Steps>
   <Step title="Connect to the remote browser">
-    Get the CDP (Chrome DevTools Protocol) endpoint URL from your deployment logs. Then connect:
+    Get the browser-level Chrome DevTools Protocol (CDP) URL for the running browser. For managed Chrome, use the provider's connection settings. For example, [Cloudbrowser's connection guide](https://cloudbrowser.tv/docs/connections) shows how to get an authenticated WebSocket URL. Keep URLs that grant browser access out of shared logs and issue reports.
 
     ```bash  theme={null}
-    npx libretto connect <cdp-endpoint-url> --session remote-debug
+    npx libretto connect "$CDP_URL" --session remote-debug
+    ```
+
+    If the workflow opened a new tab, list the existing tabs and use the ID shown next to its URL. This example reads the tab's first heading without navigating away:
+
+    ```bash  theme={null}
+    npx libretto pages --session remote-debug
+    npx libretto exec --session remote-debug --page "$PAGE_ID" "await page.locator('h1').first().innerText()"
     ```
 
   </Step>
@@ -37,6 +44,8 @@ When a workflow fails in production or a remote environment, the browser often s
 
   </Step>
 </Steps>
+
+When you finish, run `npx libretto close --session remote-debug` to disconnect. Chrome and its tabs stay open. Use your browser provider's controls to stop the browser when you no longer need it.
 
 ### Local debugging (reproduce from error logs)
 
